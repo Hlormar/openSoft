@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 class Fraction extends Model
 {
     use SoftDeletes;
+    protected $table = 'Fractions';
 
     protected $fillable = [
         'name',

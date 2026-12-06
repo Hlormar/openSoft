@@ -22,7 +22,7 @@ class FractionController extends Controller
     // Получение всех фракций
     public function index()
     {
-        $fractions = Fraction::all();
+        $fractions = Fraction::orderBy('created_at')->get();
         $websiteDate = WebsiteDate::first();
 
         return view('index', compact(
