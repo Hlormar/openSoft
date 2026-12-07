@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -16,7 +17,16 @@ class Fraction extends Model
         'subtitle',
         'description',
         'image_path',
+        'user_id',
     ];
+
+    /**
+     * Владелец фракции.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     protected function foundingDate(): Attribute
     {
