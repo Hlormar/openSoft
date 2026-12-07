@@ -1,5 +1,5 @@
 
-@extends('layouts.app')
+@extends('layouts.base')
 
 @section('title', isset($fraction) ? 'Редактирование фракции' : 'Добавление фракции')
 

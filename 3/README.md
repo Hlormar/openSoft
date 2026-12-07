@@ -64,3 +64,18 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Install
+
+```
+copy env.example
+composer install
+npm install
+php artisan key:generate
+php artisan storage:link
+php artisan migrate
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python database\copy_from_sqlite_to_postgre.py
+```
