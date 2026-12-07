@@ -19,12 +19,35 @@
             </a>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a id="btn-create" href="{{ route('fractions.create') }}" class="btn btn-outline-info">
-                            <i class="fas fa-share-alt"></i>  Добавить
-                        </a>
-                    </li>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    @auth
+                        <li class="nav-item">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="fas fa-sign-out-alt"></i> Выйти
+                                </button>
+                            </form>
+                        </li>
+                        <li class="nav-item">
+                            <a id="btn-create" href="{{ route('fractions.create') }}" class="btn btn-outline-info">
+                                <i class="fas fa-share-alt"></i>  Добавить
+                            </a>
+                        </li>
+                    @endauth
+
+                    @guest
+                        <li class="nav-item">
+                            <a href="{{ route('login') }}" class="btn btn-outline-light">
+                                <i class="fas fa-sign-in-alt"></i> Вход
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('register') }}" class="btn btn-outline-light">
+                                <i class="fas fa-user-plus"></i> Регистрация
+                            </a>
+                        </li>
+                    @endguest
                 </ul>
             </div>
         </div>
