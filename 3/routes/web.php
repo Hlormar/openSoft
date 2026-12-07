@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\FractionController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\FollowController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +23,21 @@ Route::middleware('auth')->group(function () {
     Route::delete('/fractions/{fraction}/force-delete', [FractionController::class, 'forceDestroy'])
         ->name('fractions.forceDelete')
         ->withTrashed();
+
+    // Оставить комментарий к фракции (только авторизованные).
+    Route::post('/fractions/{fraction}/comments', [CommentController::class, 'store'])
+        ->name('comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
+
+    // Подписка / отписка от пользователя.
+    Route::post('/users/{user}/follow', [FollowController::class, 'store'])
+        ->name('users.follow');
+    Route::delete('/users/{user}/follow', [FollowController::class, 'destroy'])
+        ->name('users.unfollow');
+
+    // Лента: карточки пользователей, на которых подписан текущий пользователь.
+    Route::get('/feed', [FractionController::class, 'feed'])->name('feed');
 });
 
 // Публичные действия: список и просмотр.

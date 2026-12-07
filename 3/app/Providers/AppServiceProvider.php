@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Comment;
 use App\Models\Fraction;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -37,5 +38,16 @@ class AppServiceProvider extends ServiceProvider
         // восстанавливать и удалять безвозвратно может только администратор.
         Gate::define('restore-fraction', fn (User $user, Fraction $fraction) => (bool) $user->is_admin);
         Gate::define('force-delete-fraction', fn (User $user, Fraction $fraction) => (bool) $user->is_admin);
+
+        // комментарии
+        // оставлять может любой
+        // удалять - автор или администратор
+        Gate::define('create-comment', fn (User $user, Fraction $fraction) => true);
+        Gate::define('delete-comment', fn (User $user, Comment $comment) => (bool) $user->is_admin || $user->id === $comment->user_id);
+
+        // подписки
+        // нельзя подписаться на самого себя
+        Gate::define('follow-user', fn (User $user, User $target) => $user->id !== $target->id);
+        Gate::define('unfollow-user', fn (User $user, User $target) => $user->id !== $target->id);
     }
 }

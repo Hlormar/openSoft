@@ -50,6 +50,41 @@
                     </button>
                 </form>
 
+                <hr class="my-4">
+
+                <h6 class="mb-3">Комментарии</h6>
+
+                <div id="modalComments" class="mb-3"
+                     data-delete-url-template="{{ route('comments.destroy', ['comment' => '__ID__']) }}">
+                    <p id="noComments" class="text-muted mb-0">Комментариев пока нет.</p>
+                </div>
+
+                <div id="commentError" class="alert alert-danger d-none py-2"></div>
+
+                <form
+                    id="commentForm"
+                    method="POST"
+                    action="#"
+                    class="d-none"
+                    data-url-template="{{ route('comments.store', ['fraction' => '__ID__']) }}"
+                >
+                    @csrf
+
+                    <div class="mb-2">
+                        <textarea name="content" class="form-control" rows="3"
+                                  maxlength="2000" required
+                                  placeholder="Оставьте комментарий..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        Отправить
+                    </button>
+                </form>
+
+                <!--<p id="commentGuest" class="text-muted d-none mb-0">
+                    <a href="{{ route('login') }}">Войдите</a>, чтобы оставить комментарий.
+                </p>-->
+
             </div>
         </div>
     </div>

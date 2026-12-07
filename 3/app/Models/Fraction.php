@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Facades\Gate;
@@ -22,12 +23,8 @@ class Fraction extends Model
         'user_id',
     ];
 
-    /**
-     * Проверки прав на уровне модели (Events / Closures).
-     */
     protected static function booted(): void
     {
-        // Создание: любой авторизованный пользователь; владелец проставляется автоматически.
         static::creating(function (Fraction $fraction) {
             if (! auth()->check()) {
                 return;
@@ -42,7 +39,6 @@ class Fraction extends Model
             }
         });
 
-        // Обновление: только владелец (кроме операции восстановления — её проверяет restoring).
         static::updating(function (Fraction $fraction) {
             if (! auth()->check()) {
                 return;
@@ -63,7 +59,7 @@ class Fraction extends Model
             }
         });
 
-        // Мягкое удаление: только владелец (forceDelete проверяется отдельно).
+        // Мягкое удаление: только владелец
         static::deleting(function (Fraction $fraction) {
             if (! auth()->check() || $fraction->forceDeleting) {
                 return;
@@ -103,6 +99,12 @@ class Fraction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    //Комментарии к фракции
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
     }
 
     protected function foundingDate(): Attribute

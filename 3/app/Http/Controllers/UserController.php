@@ -15,6 +15,11 @@ class UserController extends Controller
         $users = User::orderBy('name')->get();
         $websiteDate = WebsiteDate::first();
 
-        return view('users', compact('users', 'websiteDate'));
+        // id подписок
+        $followingIds = auth()->check()
+            ? auth()->user()->following()->pluck('users.id')->all()
+            : [];
+
+        return view('users', compact('users', 'websiteDate', 'followingIds'));
     }
 }

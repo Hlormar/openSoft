@@ -51,6 +51,24 @@ class FractionController extends Controller
         ));
     }
 
+    public function feed()
+    {
+        $followingIds = auth()->user()->following()->pluck('users.id')->all();
+
+        $fractions = Fraction::whereIn('user_id', $followingIds)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $trashedFractions = collect();
+        $websiteDate = WebsiteDate::first();
+
+        return view('index', compact(
+            'fractions',
+            'trashedFractions',
+            'websiteDate'
+        ));
+    }
+
     //приватная функция сжатия и сохранения картинки, возвращает относительный путь
     private function saveImage(UploadedFile $file): string
     {
@@ -111,6 +129,10 @@ class FractionController extends Controller
     {
         $user = auth()->user();
 
+        $followingIds = $user
+            ? $user->following()->pluck('users.id')->all()
+            : [];
+
         return response()->json([
             'id' => $fraction->id,
             'name' => $fraction->name,
@@ -120,6 +142,12 @@ class FractionController extends Controller
             'user_id' => $fraction->user_id,
             'can_update' => $user ? Gate::allows('update-fraction', $fraction) : false,
             'can_delete' => $user ? Gate::allows('delete-fraction', $fraction) : false,
+            'can_comment' => (bool) $user,
+            'comments' => $fraction->comments()
+                ->with('user')
+                ->latest()
+                ->get()
+                ->map(fn ($comment) => $comment->toModalArray($user, $followingIds)),
         ]);
     }
 

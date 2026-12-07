@@ -174,3 +174,20 @@ main {
 #deleteFractionForm {
   display: inline;
 }
+
+// Секция комментариев в модальном окне.
+
+.comment-text {
+  // Перенос длинных строк и сохранение переводов строк из textarea.
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.comment-author {
+  &--following {
+    // Пользователь, на которого подписан текущий пользователь.
+    color: #6ea8fe;
+    text-decoration: underline;
+  }
+}

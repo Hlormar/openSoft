@@ -23,6 +23,9 @@
 
         <div class="row  row-cols-md-3 row-cols-lg-4 row-cols-xxl-5 g-4 justify-content-center" id="cards-container">
 
+        @if ($fractions->isEmpty())
+            <p class="text-center text-white w-100">Карточек пока нет.</p>
+        @endif
 
         @foreach ($fractions as $fraction)
             
