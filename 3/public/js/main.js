@@ -7579,10 +7579,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // ==========================================
-  // Перелистывание карточек стрелками
-  // ==========================================
-
+  // Пролистывание стрелками - загрузка следующей или пред карточки
   document.addEventListener('keydown', function (event) {
     // Modal должен быть открыт
     if (!modal.classList.contains('show')) return;
