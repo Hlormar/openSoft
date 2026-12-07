@@ -6,8 +6,6 @@ use App\Http\Controllers\FractionController;
 
 Route::resource('fractions', FractionController::class);
 
-Route::get('/', function () {
-    return ['Laravel' => app()->version()];
-});
+Route::redirect('/', '/fractions');
 
 require __DIR__.'/auth.php';
