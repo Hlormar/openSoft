@@ -13,6 +13,10 @@
 <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
         <div class="container">
+            <a href="{{ route('users.show') }}" class="btn btn-outline-light me-3">
+                <i class="fas fa-users"></i> Пользователи
+            </a>
+
             <a class="navbar-brand" href="{{ route('fractions.index') }}">
                 <img class="img-fluid" src="/storage/laravel/res/40k_Logo_Colour_1.webp" alt="Warhammer" height="40">
                 Warhammer 40,000

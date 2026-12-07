@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FractionController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/fractions');
@@ -24,6 +25,9 @@ Route::middleware('auth')->group(function () {
 
 // Публичные действия: список и просмотр.
 Route::resource('fractions', FractionController::class)->only(['index', 'show']);
+
+// Список всех пользователей (страница users.blade).
+Route::get('/users', [UserController::class, 'show'])->name('users.show');
 
 // Карточки конкретного пользователя (поиск пользователя по name, а не по id).
 Route::get('/users/{user:name}/fractions', [FractionController::class, 'index'])
