@@ -49,9 +49,6 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Фракции, принадлежащие пользователю.
-     */
     public function fractions(): HasMany
     {
         return $this->hasMany(Fraction::class);

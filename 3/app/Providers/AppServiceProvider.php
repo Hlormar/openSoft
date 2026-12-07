@@ -27,14 +27,14 @@ class AppServiceProvider extends ServiceProvider
             return config('app.frontend_url')."/password-reset/$token?email={$notifiable->getEmailForPasswordReset()}";
         });
 
-        // Создавать фракции может любой авторизованный пользователь.
+        // создавать фракции может любой авторизованный пользователь.
         Gate::define('create-fraction', fn (User $user) => true);
 
-        // Редактировать и мягко удалять можно свои фракции, а администратору — любые.
+        //редактировать и мягко удалять можно свои фракции, а администратору любые.
         Gate::define('update-fraction', fn (User $user, Fraction $fraction) => (bool) $user->is_admin || $user->id === $fraction->user_id);
         Gate::define('delete-fraction', fn (User $user, Fraction $fraction) => (bool) $user->is_admin || $user->id === $fraction->user_id);
 
-        // Восстанавливать и удалять безвозвратно может только администратор.
+        // восстанавливать и удалять безвозвратно может только администратор.
         Gate::define('restore-fraction', fn (User $user, Fraction $fraction) => (bool) $user->is_admin);
         Gate::define('force-delete-fraction', fn (User $user, Fraction $fraction) => (bool) $user->is_admin);
     }
