@@ -7532,6 +7532,10 @@ document.addEventListener('DOMContentLoaded', function () {
             deleteUrlTemplate = _deleteForm.dataset.urlTemplate;
             _deleteForm.action = deleteUrlTemplate.replace('__ID__', fraction.id);
 
+            // Показываем действия только если текущий пользователь имеет права.
+            editButton.classList.toggle('d-none', !fraction.can_update);
+            _deleteForm.classList.toggle('d-none', !fraction.can_delete);
+
             // Изображение
             image = document.getElementById('modalImg');
             image.src = fraction.image;

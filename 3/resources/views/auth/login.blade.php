@@ -17,6 +17,8 @@
                 id="email"
                 name="email"
                 value="{{ old('email') }}"
+                pattern="\S+"
+                title="Пробелы не допускаются"
                 required
                 autofocus
             >

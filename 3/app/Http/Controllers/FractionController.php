@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Fraction;
+use App\Models\User;
 use App\Models\WebsiteDate;
 
 // запрос для валидации
@@ -10,6 +11,9 @@ use App\Http\Requests\FractionRequest;
 
 //для сохр картинок в хранилище
 use Illuminate\Support\Facades\Storage;
+
+// проверка прав через Gates
+use Illuminate\Support\Facades\Gate;
 
 // для изм размера картинок
 use Intervention\Image\Laravel\Facades\Image;
@@ -20,13 +24,29 @@ use Intervention\Image\Format;
 class FractionController extends Controller
 {
     // Получение всех фракций
-    public function index()
+    public function index(?User $user = null)
     {
-        $fractions = Fraction::orderBy('created_at')->get();
+        $fractionsQuery = Fraction::orderBy('created_at');
+        $trashedQuery = Fraction::onlyTrashed()->orderBy('created_at');
+
+        // Если передан пользователь — показываем только его карточки.
+        if ($user) {
+            $fractionsQuery->where('user_id', $user->id);
+            $trashedQuery->where('user_id', $user->id);
+        }
+
+        $fractions = $fractionsQuery->get();
+
+        // Администратор видит ещё и мягко удалённые фракции.
+        $trashedFractions = auth()->check() && auth()->user()->is_admin
+            ? $trashedQuery->get()
+            : collect();
+
         $websiteDate = WebsiteDate::first();
 
         return view('index', compact(
             'fractions',
+            'trashedFractions',
             'websiteDate'
         ));
     }
@@ -59,6 +79,8 @@ class FractionController extends Controller
     // Отображение формы создания
     public function create()
     {
+        Gate::authorize('create-fraction');
+
         $websiteDate = WebsiteDate::first();
         return view('fractions.form', compact('websiteDate'));
     }
@@ -66,6 +88,8 @@ class FractionController extends Controller
     // Сохранение новой фракции
     public function store(FractionRequest $request)
     {
+        Gate::authorize('create-fraction');
+
         $validated = $request->validated();
 
 
@@ -85,18 +109,25 @@ class FractionController extends Controller
     // Отображение отдельной фракции
     public function show(Fraction $fraction)
     {
+        $user = auth()->user();
+
         return response()->json([
             'id' => $fraction->id,
             'name' => $fraction->name,
             'subtitle' => $fraction->subtitle,
             'description' => $fraction->description,
             'image' => asset('storage/laravel/' . $fraction->image_path),
+            'user_id' => $fraction->user_id,
+            'can_update' => $user ? Gate::allows('update-fraction', $fraction) : false,
+            'can_delete' => $user ? Gate::allows('delete-fraction', $fraction) : false,
         ]);
     }
 
     // Отображение формы редактирования
     public function edit(Fraction $fraction)
     {
+        Gate::authorize('update-fraction', $fraction);
+
         $websiteDate = WebsiteDate::first();
 
         return view('fractions.form', compact(
@@ -108,6 +139,8 @@ class FractionController extends Controller
     // Обновление существующей фракции
     public function update(FractionRequest $request, Fraction $fraction)
     {
+        Gate::authorize('update-fraction', $fraction);
+
         $validated = $request->validated();
 
         if ($request->hasFile('image')) {
@@ -134,10 +167,32 @@ class FractionController extends Controller
         return redirect()->route('fractions.index');
     }
 
-    // Удаление фракции
+    // Мягкое удаление фракции (только владелец)
     public function destroy(Fraction $fraction)
     {
+        Gate::authorize('delete-fraction', $fraction);
+
         $fraction->delete();
+
+        return redirect()->route('fractions.index');
+    }
+
+    // Восстановление мягко удалённой фракции (только администратор)
+    public function restore(Fraction $fraction)
+    {
+        Gate::authorize('restore-fraction', $fraction);
+
+        $fraction->restore();
+
+        return redirect()->route('fractions.index');
+    }
+
+    // Безвозвратное удаление (только администратор)
+    public function forceDestroy(Fraction $fraction)
+    {
+        Gate::authorize('force-delete-fraction', $fraction);
+
+        $fraction->forceDelete();
 
         return redirect()->route('fractions.index');
     }

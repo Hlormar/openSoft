@@ -45,6 +45,37 @@
 
         </div>
 
+        @if (auth()->check() && auth()->user()->is_admin && $trashedFractions->isNotEmpty())
+            <h2 class="text-white mt-5 mb-3">Удалённые фракции</h2>
+
+            <div class="row row-cols-md-3 row-cols-lg-4 row-cols-xxl-5 g-4 justify-content-center">
+                @foreach ($trashedFractions as $fraction)
+                    <div class="col">
+                        <div class="card card-view h-100 opacity-50">
+                            <img src="{{ asset('storage/laravel/' . $fraction->image_path) }}" class="card-img-top img-fluid" alt="{{ $fraction->name }}">
+                            <div class="card-body card-view-textbox">
+                                <h3 class="card-title">{{ $fraction->name }}</h3>
+                                <h4 class="card-subtitle mb-2 text-danger">Удалено</h4>
+
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <form method="POST" action="{{ route('fractions.restore', $fraction) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-success btn-sm">Восстановить</button>
+                                    </form>
+
+                                    <form method="POST" action="{{ route('fractions.forceDelete', $fraction) }}"
+                                          onsubmit="return confirm('Удалить безвозвратно?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Удалить навсегда</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
 
     <script src="{{ mix('js/main.js') }}"></script>
 

@@ -31,7 +31,7 @@
                     <i class="fas fa-download"></i> Загрузить
                 </button>
 
-                <a href="#" id="editFractionBtn" class="btn btn-warning">
+                <a href="#" id="editFractionBtn" class="btn btn-warning d-none">
                     Редактировать
                 </a>
 
@@ -39,6 +39,7 @@
                     id="deleteFractionForm"
                     method="POST"
                     action="#"
+                    class="d-none"
                     data-url-template="{{ route('fractions.destroy', ['fraction' => '__ID__']) }}"
                 >
                     @csrf

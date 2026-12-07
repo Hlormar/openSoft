@@ -1,11 +1,32 @@
 <?php
 
+use App\Http\Controllers\FractionController;
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\FractionController;
-
-Route::resource('fractions', FractionController::class);
-
 Route::redirect('/', '/fractions');
+
+// Только для авторизованных пользователей.
+// Важно: create (/fractions/create) должен быть объявлен раньше show (/fractions/{fraction}),
+// иначе "create" попадёт в route model binding как id.
+Route::middleware('auth')->group(function () {
+    Route::resource('fractions', FractionController::class)->except(['index', 'show']);
+
+    // Восстановление мягко удалённой фракции (только администратор).
+    Route::post('/fractions/{fraction}/restore', [FractionController::class, 'restore'])
+        ->name('fractions.restore')
+        ->withTrashed();
+
+    // Безвозвратное удаление (только администратор).
+    Route::delete('/fractions/{fraction}/force-delete', [FractionController::class, 'forceDestroy'])
+        ->name('fractions.forceDelete')
+        ->withTrashed();
+});
+
+// Публичные действия: список и просмотр.
+Route::resource('fractions', FractionController::class)->only(['index', 'show']);
+
+// Карточки конкретного пользователя (поиск пользователя по name, а не по id).
+Route::get('/users/{user:name}/fractions', [FractionController::class, 'index'])
+    ->name('users.fractions');
 
 require __DIR__.'/auth.php';

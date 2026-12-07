@@ -18,6 +18,8 @@
                 name="name"
                 value="{{ old('name') }}"
                 maxlength="255"
+                pattern="\S+"
+                title="Пробелы не допускаются"
                 required
                 autofocus
             >

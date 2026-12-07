@@ -67,6 +67,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             deleteForm.action = deleteUrlTemplate.replace('__ID__', fraction.id);
 
+            // Показываем действия только если текущий пользователь имеет права.
+            editButton.classList.toggle('d-none', !fraction.can_update);
+            deleteForm.classList.toggle('d-none', !fraction.can_delete);
+
 
             // Изображение
             const image = document.getElementById('modalImg');

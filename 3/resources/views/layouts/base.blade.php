@@ -13,7 +13,7 @@
 <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
         <div class="container">
-            <a class="navbar-brand" href="#">
+            <a class="navbar-brand" href="{{ route('fractions.index') }}">
                 <img class="img-fluid" src="/storage/laravel/res/40k_Logo_Colour_1.webp" alt="Warhammer" height="40">
                 Warhammer 40,000
             </a>
@@ -28,6 +28,11 @@
                                     <i class="fas fa-sign-out-alt"></i> Выйти
                                 </button>
                             </form>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('users.fractions', auth()->user()->name) }}" class="btn btn-outline-light">
+                                <i class="fas fa-user"></i> Мои карточки
+                            </a>
                         </li>
                         <li class="nav-item">
                             <a id="btn-create" href="{{ route('fractions.create') }}" class="btn btn-outline-info">
